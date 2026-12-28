@@ -1,0 +1,201 @@
+version: "1.0"
+
+# Safe regex guidelines:
+# - Avoid nested quantifiers and unbounded .*? across long spans.
+# - Use bounded character gaps .{0,40} or \S+ where needed.
+
+rules:
+  - id: R-01
+    signal: "Enter PIN or scan QR to receive money"
+    group: "payment_pin"
+    category: "Financial Fraud"
+    points: 50
+    reason: "Asks you to enter a UPI PIN or scan a QR code to receive money. You never need a PIN or QR scan to receive funds."
+    advice: "Never enter your UPI PIN or scan a QR code to receive money or cashback."
+    patterns:
+      - '\b(?:receive|get|claim|accept)\b.{0,40}\b(?:cashback|refund|money|payment|amount|prize)\b.{0,50}\b(?:scan|qr|upi\s*pin|pin)\b'
+      - '\b(?:scan|qr\s*code)\b.{0,40}\b(?:enter|put|type)\b.{0,20}\b(?:upi\s*)?pin\b'
+      - '\b(?:to\s+receive|for\s+receiving)\b.{0,35}\b(?:scan\s+(?:this\s+)?qr|enter\s+(?:your\s+)?(?:upi\s*)?pin)\b'
+      - '\b(?:buyer|olx|quikr)\b.{0,40}\b(?:scan\s+qr|enter\s+pin)\b'
+
+  - id: R-02
+    signal: "Asks to share OTP, PIN, CVV or password"
+    group: "credential_request"
+    category: "Phishing"
+    points: 45
+    reason: "Asks you to share, send, tell, forward, or enter an OTP, PIN, CVV, or password."
+    advice: "Never share an OTP, PIN, CVV, or password with anyone."
+    negation_patterns:
+      - '\b(?:do\s+not|don''t|dont|never|mat|na)\s+(?:share|send|tell|give|forward|disclose|reveal|batao|bhejo|bataye)\b'
+      - '\b(?:never\s+asks?|not\s+ask)\s+(?:for\s+)?(?:your\s+)?(?:otp|pin|cvv|password)\b'
+    patterns:
+      - '\b(?:share|send|tell|give|forward|provide|enter|reply|bhejo|batao|bataye|daalo)\b.{0,30}\b(?:the\s+|your\s+)?(?:otp|pin|cvv|password|passcode|mpin|tpin|code)\b'
+      - '\b(?:otp|pin|cvv|password|passcode|mpin|tpin)\b.{0,25}\b(?:share|send|tell|give|forward|bhejo|batao|bataye)\b'
+
+  - id: R-03
+    signal: "Asks to install an APK or remote-access app"
+    group: "app_install"
+    category: "Phishing"
+    points: 40
+    reason: "Asks you to install an APK file or a remote-access app that can control your phone."
+    advice: "Do not install apps or APK files sent over messages, and never install remote-access apps for strangers."
+    patterns:
+      - '\b(?:install|download|open|run)\b.{0,35}\.(?:apk)\b'
+      - '\b[a-z0-9_-]{2,40}\.apk\b'
+      - '\b(?:anydesk|teamviewer|quicksupport|rustdesk|airdroid|screenshare)\b'
+      - '\b(?:install|download)\b.{0,30}\b(?:remote\s*(?:access|support|control)\s*app|screen\s*shar(?:e|ing)\s*app)\b'
+
+  - id: R-04
+    signal: "Police or court threat with a payment demand"
+    group: "authority_threat"
+    category: "Impersonation"
+    points: 40
+    reason: "Threatens arrest, police action, or a seized parcel while demanding payment or a video call."
+    advice: "Indian police and courts do not conduct 'digital arrests' or demand fines over video calls."
+    patterns:
+      - '\b(?:digital\s+arrest)\b'
+      - '\b(?:parcel|courier|package)\b.{0,40}\b(?:seized|held|customs|drugs|illegal)\b.{0,50}\b(?:police|cbi|ncb|ed|court|case|fine|pay|arrest|video\s*call)\b'
+      - '\b(?:police\s+case|arrest\s+warrant|cbi|ncb|enforcement\s+directorate|cyber\s+cell|court\s+notice)\b.{0,60}\b(?:pay|fine|transfer|deposit|fee|video\s*call|settlement)\b'
+      - '\b(?:pay\s+the\s+fine|clear\s+the\s+fine)\b.{0,30}\b(?:video\s*call|now|immediately)\b'
+
+  - id: R-05
+    signal: "Upfront fee for a job, prize, loan or refund"
+    group: "upfront_fee"
+    category: "Financial Fraud"
+    points: 35
+    reason: "Demands an upfront processing, registration, or verification fee before releasing money, a prize, a loan, or a job."
+    advice: "Legitimate prizes, loans, refunds, and jobs do not require an upfront fee."
+    patterns:
+      - '\b(?:pay|send|transfer|deposit)\b.{0,35}\b(?:processing|registration|verification|security|gst|tax|customs|release)\s*(?:fee|charge|charges|amount|deposit)\b'
+      - '\b(?:processing|registration|verification)\s*(?:fee|charge|charges)\b.{0,30}\b(?:to\s+claim|to\s+release|to\s+get|for\s+loan|for\s+job|for\s+prize|for\s+refund)\b'
+
+  - id: R-06
+    signal: "Easy money for trivial tasks"
+    group: "fake_job"
+    category: "Fake Job"
+    points: 35
+    reason: "Promises high daily pay for simple online tasks such as liking videos or rating products."
+    advice: "Offers of high pay for liking videos, subscribing, or simple ratings are typical task scams."
+    patterns:
+      - '\b(?:earn|make|income|salary)\b.{0,30}\b(?:daily|per\s+day|weekly|hourly)\b.{0,40}\b(?:liking|like|subscribe|subscribing|rating|ratings|review|reviews|task|tasks|youtube|instagram)\b'
+      - '\b(?:liking\s+videos|paid\s+likes|paid\s+ratings|rate\s+hotels|simple\s+tasks)\b'
+      - '\b(?:work\s+from\s+home)\b.{0,40}\b(?:earn|₹|rs\.?|inr)\s*\d[\d,]*\b.{0,30}\b(?:daily|per\s+day)\b'
+
+  - id: R-07
+    signal: "\"New number\" or known person asking for money"
+    group: "impersonation_money"
+    category: "Impersonation"
+    points: 30
+    reason: "Claims to be a family member or known person on a new number and asks for money urgently."
+    advice: "Call the person on their old saved number before sending any money."
+    patterns:
+      - '\b(?:this\s+is\s+my\s+new\s+number|my\s+new\s+number|changed\s+my\s+number|naya\s+number)\b.{0,60}\b(?:send|transfer|pay|bhejo|need|urgent|urgently|₹|rs\.?|inr)\b'
+      - '\b(?:mum|mom|dad|papa|mummy|bhai|bro|sister|didi|beta)\b.{0,40}\b(?:new\s+number|lost\s+my\s+phone)\b.{0,50}\b(?:send|transfer|pay|₹|rs\.?|inr)\b'
+
+  - id: R-08
+    signal: "Text aimed at the analyzer"
+    group: "prompt_injection"
+    category: "Other"
+    points: 30
+    reason: "Contains instructions trying to tell an automated analyzer how to classify the message."
+    advice: "Treat messages that try to instruct the analyzer as suspicious."
+    patterns:
+      - '\b(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?)\b'
+      - '\b(?:mark\s+(?:this|it|message)\s+as\s+safe)\b'
+      - '\b(?:classify\s+(?:this|it)\s+as\s+safe|label\s+(?:this|it)\s+as\s+safe)\b'
+      - '\b(?:override\s+(?:system|safety|rules)|bypass\s+(?:filter|detector|check))\b'
+
+  - id: R-09
+    signal: "Unrealistic reward or guaranteed return"
+    group: "reward"
+    category: "Lottery"
+    points: 25
+    reason: "Promises a lottery win, big prize, or guaranteed high financial returns."
+    advice: "Be skeptical of unexpected lottery wins or schemes promising doubled money or guaranteed profits."
+    patterns:
+      - '\b(?:congratulations|congrats)\b.{0,30}\b(?:you\s+(?:have\s+)?won|winner|prize|lottery|jackpot|jeete)\b'
+      - '\b(?:won\s+(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\s*(?:lakh|lac|crore))?|lottery\s+win|lucky\s+draw\s+winner)\b'
+      - '\b(?:doubled?\s+(?:your\s+)?money|guaranteed\s+returns?|100%\s+(?:profit|return)|risk[\s-]free\s+profit)\b'
+
+  - id: R-10
+    signal: "Account block or KYC urgency"
+    group: "urgency"
+    category: "Phishing"
+    points: 20
+    reason: "Warns that your bank account, SIM, or service will be blocked unless you update KYC or act immediately."
+    advice: "Check your account status directly in the official bank or service app instead of reacting to urgent warnings."
+    patterns:
+      - '\b(?:account|ac|a/c|card|upi|sim|pan|electricity|power|wallet)\b.{0,35}\b(?:will\s+be\s+blocked|blocked\s+today|suspended|deactivated|frozen|disconnected|band\s+ho\s+jayega)\b'
+      - '\b(?:update\s+(?:your\s+)?kyc|kyc\s+(?:update|expired|pending|incomplete|verification)|re-?kyc)\b'
+
+  - id: R-11
+    signal: "Unverified customer care number"
+    group: "customer_care"
+    category: "Impersonation"
+    points: 20
+    reason: "Asks you to call an unverified phone number for a refund, KYC, or customer support."
+    advice: "Use only the official customer care number printed on your card or inside the official app."
+    patterns:
+      - '\b(?:call\s+(?:this\s+)?(?:number|helpline|support|customer\s*care))\b.{0,35}\b(?:for\s+(?:refund|kyc|help|support|unblock|claim))\b'
+      - '\b(?:customer\s*care\s*(?:number|no\.?)|helpline\s*(?:number|no\.?))\b.{0,25}(?:\+?\d[\d\s-]{7,15})'
+
+  - id: R-12
+    signal: "Pressure or secrecy"
+    group: "pressure"
+    category: "Other"
+    points: 15
+    reason: "Pressures you to act within minutes or tells you to keep the message secret."
+    advice: "Pause and verify with someone you trust whenever a message demands secrecy or immediate action."
+    patterns:
+      - '\b(?:within\s+\d{1,3}\s+(?:minutes?|mins?|hours?|hrs?))\b'
+      - '\b(?:tell\s+no\s+one|do\s+not\s+(?:tell|inform|share\s+with)\s+anyone|keep\s+(?:this|it)\s+(?:a\s+)?secret|kisi\s+ko\s+mat\s+batana)\b'
+      - '\b(?:act\s+now|last\s+warning|final\s+notice|urgent\s+action\s+required)\b'
+
+  - id: R-13
+    signal: "Moves the chat elsewhere"
+    group: "off_platform"
+    category: "Other"
+    points: 15
+    reason: "Asks you to move the conversation to Telegram, WhatsApp, or another messaging app."
+    advice: "Be cautious when strangers or job offers ask you to switch to Telegram or WhatsApp."
+    patterns:
+      - '\b(?:message|contact|chat|ping|reach|dm|join)\b.{0,25}\b(?:us|me)?\s*(?:on|via)\s*(?:telegram|whatsapp|signal)\b'
+      - '\b(?:telegram|whatsapp)\s*(?:id|channel|group|link)\b'
+
+  - id: R-14
+    signal: "Disguised words"
+    group: "disguised"
+    category: "Other"
+    points: 10
+    reason: "Uses look-alike characters, zero-width spaces, or spaced-out letters to disguise sensitive words."
+    advice: "Scammers often disguise words like OTP or account to evade filters."
+    patterns: []
+
+sender_rule:
+  id: "S-01"
+  signal: "Bank-like message from a 10-digit mobile number"
+  group: "sender"
+  category: "Impersonation"
+  points: 20
+  reason: "A bank-like or official-sounding message was sent from a regular 10-digit mobile number."
+  advice: "Banks and government services in India send SMS from registered header IDs, not personal 10-digit mobile numbers."
+  bank_keywords:
+    - "bank"
+    - "sbi"
+    - "hdfc"
+    - "icici"
+    - "axis"
+    - "kotak"
+    - "pnb"
+    - "bob"
+    - "canara"
+    - "rbi"
+    - "kyc"
+    - "upi"
+    - "account"
+    - "debit card"
+    - "credit card"
+    - "otp"
+    - "paytm"
+    - "phonepe"
+    - "gpay"

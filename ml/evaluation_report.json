@@ -1,0 +1,128 @@
+{
+  "heldout_count": 1032,
+  "classifier_metrics": {
+    "legitimate": {
+      "precision": 0.9922048997772829,
+      "recall": 0.9977603583426652,
+      "f1-score": 0.9949748743718593,
+      "support": 893.0
+    },
+    "scam": {
+      "precision": 0.9850746268656716,
+      "recall": 0.9496402877697842,
+      "f1-score": 0.967032967032967,
+      "support": 139.0
+    },
+    "accuracy": 0.9912790697674418,
+    "macro avg": {
+      "precision": 0.9886397633214772,
+      "recall": 0.9737003230562247,
+      "f1-score": 0.9810039207024132,
+      "support": 1032.0
+    },
+    "weighted avg": {
+      "precision": 0.9912445238715522,
+      "recall": 0.9912790697674418,
+      "f1-score": 0.9912113810384231,
+      "support": 1032.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      891,
+      2
+    ],
+    [
+      7,
+      132
+    ]
+  ],
+  "pipeline_metrics": {
+    "scam_total": 139,
+    "scam_flagged_scam_or_suspicious": 126,
+    "scam_catch_rate": 0.9065,
+    "legit_total": 893,
+    "legit_labeled_scam": 0,
+    "legit_false_scam_rate": 0.0
+  },
+  "sample_errors": [
+    {
+      "expected": "scam",
+      "got": "Safe",
+      "score": 0,
+      "text": "Did you hear about the new \"Divorce Barbie\"? It comes with all of Ken's stuff!"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 14,
+      "text": "Email AlertFrom: Jeri StewartSize: 2KBSubject: Low-cost prescripiton drvgsTo listen to email call 123"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 27,
+      "text": "Romantic Paris. 2 nights, 2 flights from \u00a379 Book now 4 next year. Call 08704439680Ts&Cs apply."
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 29,
+      "text": "How about getting in touch with folks waiting for company? Just txt back your NAME and AGE to opt in! Enjoy the communit"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 18,
+      "text": "More people are dogging in your area now. Call 09090204448 and join like minded guys. Why not arrange 1 yourself. There'"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 22,
+      "text": "Fantasy Football is back on your TV. Go to Sky Gamestar on Sky Active and play \u00a3250k Dream Team. Scoring starts on Satur"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 24,
+      "text": "FROM 88066 LOST \u00a312 HELP"
+    },
+    {
+      "expected": "scam",
+      "got": "Safe",
+      "score": 1,
+      "text": "ROMCAPspam Everyone around should be responding well to your presence since you are so warm and outgoing. You are bringi"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 17,
+      "text": "LookAtMe!: Thanks for your purchase of a video clip from LookAtMe!, you've been charged 35p. Think you can do better? Wh"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 0,
+      "text": "Sorry I missed your call let's talk when you have the time. I'm on 07090201529"
+    },
+    {
+      "expected": "scam",
+      "got": "Safe",
+      "score": 1,
+      "text": "LIFE has never been this much fun and great until you came in. You made it truly special for me. I won't forget you! enj"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 11,
+      "text": "Missed call alert. These numbers called but left no message. 07008009200"
+    },
+    {
+      "expected": "scam",
+      "got": "Inconclusive",
+      "score": 19,
+      "text": "ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAI"
+    }
+  ]
+}

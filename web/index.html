@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scam Message Spotter</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 15a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm1-3h-2V7h2v7z"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Scam Message Spotter</h1>
+          <p class="brand-subtitle">Check suspicious SMS, WhatsApp, email, or social messages</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-how-it-works" class="btn btn-ghost">How it works &amp; privacy</button>
+        <button type="button" id="btn-theme" class="btn btn-ghost" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace">
+    <!-- Left Column: Check Screen -->
+    <section class="panel input-panel" aria-labelledby="check-heading">
+      <h2 id="check-heading" class="panel-title">Check a message</h2>
+
+      <form id="analyze-form" novalidate>
+        <div class="field-group">
+          <div class="label-row">
+            <label for="message-input" class="field-label">Paste message text</label>
+            <span id="char-count" class="char-count" aria-live="polite">0 / 10,000</span>
+          </div>
+          <textarea
+            id="message-input"
+            name="text"
+            rows="6"
+            maxlength="10500"
+            placeholder="Paste the SMS, WhatsApp, email, or social media message here..."
+            aria-describedby="privacy-note char-error"
+            required
+          ></textarea>
+          <p id="privacy-note" class="helper-note">
+            Remove OTPs, passwords and account numbers before pasting.
+          </p>
+          <p id="char-error" class="error-note" role="alert" hidden></p>
+        </div>
+
+        <details class="optional-details">
+          <summary class="details-summary">Optional details (channel, sender, subject)</summary>
+          <div class="optional-grid">
+            <div class="field-group">
+              <label for="channel-select" class="field-label">Channel</label>
+              <select id="channel-select" name="channel">
+                <option value="">Not specified</option>
+                <option value="sms">SMS</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="email">Email</option>
+                <option value="social">Social media</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="sender-input" class="field-label">Sender ID, number, or email</label>
+              <input id="sender-input" name="sender" type="text" maxlength="256" placeholder="e.g. +919876543210 or AD-SBIINB-S">
+            </div>
+            <div class="field-group full-span">
+              <label for="subject-input" class="field-label">Email subject (if email)</label>
+              <input id="subject-input" name="subject" type="text" maxlength="500" placeholder="Optional email subject">
+            </div>
+          </div>
+        </details>
+
+        <div class="button-row">
+          <button type="submit" id="btn-check" class="btn btn-primary">Check message</button>
+          <button type="button" id="btn-clear" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+
+      <div class="samples-section">
+        <p class="samples-label">Try a fictional sample:</p>
+        <div class="samples-row">
+          <button type="button" class="btn btn-chip sample-btn" data-sample="kyc">Bank KYC link</button>
+          <button type="button" class="btn btn-chip sample-btn" data-sample="upi">Cashback QR</button>
+          <button type="button" class="btn btn-chip sample-btn" data-sample="job">Task job</button>
+          <button type="button" class="btn btn-chip sample-btn" data-sample="otp">Real OTP warning</button>
+          <button type="button" class="btn btn-chip sample-btn" data-sample="delivery">Delivery update</button>
+        </div>
+      </div>
+
+      <div class="emergency-bar">
+        <button type="button" id="btn-emergency" class="btn btn-emergency">
+          I already paid or shared details
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column: Checking / Empty / Error / Result Screen -->
+    <section class="panel result-panel" aria-labelledby="result-heading">
+      <h2 id="result-heading" class="sr-only">Analysis result</h2>
+
+      <!-- Empty state -->
+      <div id="state-empty" class="state-card">
+        <p class="state-title">Paste a message to check it</p>
+        <p class="state-body">
+          We check wording patterns, links as plain text, and statistical likeness to known scams. Nothing you paste is stored or logged.
+        </p>
+      </div>
+
+      <!-- Checking state (calm loading, no fake progress bar) -->
+      <div id="state-checking" class="state-card" hidden aria-live="polite">
+        <p class="state-title">Checking message...</p>
+        <p class="state-body">Reviewing wording, links, and sender details.</p>
+      </div>
+
+      <!-- Network / API error state (preserves typed text) -->
+      <div id="state-error" class="state-card error-card" hidden role="alert">
+        <p class="state-title">Could not check the message</p>
+        <p id="error-message" class="state-body">Your message text is still in the box. Please try again in a moment.</p>
+      </div>
+
+      <!-- Result state: strictly ordered per FR-27 -->
+      <div id="state-result" hidden>
+        <!-- 1. Verdict (announced first by screen readers) -->
+        <div id="verdict-banner" class="verdict-banner" tabindex="-1" aria-live="polite">
+          <div class="verdict-top">
+            <span id="verdict-icon" class="verdict-icon" aria-hidden="true"></span>
+            <div>
+              <span id="verdict-word" class="verdict-word"></span>
+              <p id="verdict-headline" class="verdict-headline"></p>
+            </div>
+          </div>
+          <p id="verdict-supporting" class="verdict-supporting"></p>
+        </div>
+
+        <!-- Degraded mode notice if model is not loaded -->
+        <div id="basic-checks-banner" class="notice-banner" hidden>
+          Basic checks only: the statistical classifier is not loaded, so Safe verdicts are disabled.
+        </div>
+
+        <!-- 2. Next actions -->
+        <div class="result-block">
+          <h3 class="block-title">What to do next</h3>
+          <ul id="actions-list" class="actions-list"></ul>
+          <div class="action-cta-row">
+            <button type="button" id="btn-main-action" class="btn btn-primary"></button>
+            <button type="button" id="btn-result-emergency" class="btn btn-secondary">I already paid or shared details</button>
+          </div>
+        </div>
+
+        <!-- 3. Score, 4. Category, 5. Confidence -->
+        <div class="result-block metrics-block">
+          <div class="score-header">
+            <span class="block-title">Risk score</span>
+            <span id="risk-score-value" class="score-number">0</span>
+          </div>
+          <div class="risk-meter" aria-label="Risk score meter">
+            <div class="meter-track">
+              <div id="meter-fill" class="meter-fill"></div>
+            </div>
+            <div class="meter-labels">
+              <span>0–29 Low</span>
+              <span>30–69 Caution</span>
+              <span>70–100 High</span>
+            </div>
+          </div>
+          <div class="meta-pills">
+            <div class="meta-item">
+              <span class="meta-label">Category</span>
+              <span id="category-value" class="pill"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Confidence</span>
+              <span id="confidence-value" class="pill"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Highlighted message (plain text only, never clickable) -->
+        <div class="result-block">
+          <h3 class="block-title">Highlighted message</h3>
+          <p class="helper-note">Links and numbers are shown as plain text and cannot be tapped.</p>
+          <div id="highlighted-message" class="highlighted-box"></div>
+        </div>
+
+        <!-- 7. Reasons ("Found in the message" separated from "Not checked or assumed") -->
+        <div class="result-block">
+          <h3 class="block-title">Found in the message</h3>
+          <ol id="reasons-list" class="reasons-list"></ol>
+          <p id="no-reasons-note" class="helper-note" hidden>No specific scam signals matched.</p>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">Not checked or assumed</h3>
+          <ul id="assumptions-list" class="assumptions-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Emergency Help Dialog -->
+  <dialog id="dialog-emergency" class="modal-dialog" aria-labelledby="emergency-title">
+    <div class="dialog-header">
+      <h2 id="emergency-title" class="panel-title">Emergency steps if you paid or shared details</h2>
+      <button type="button" class="btn btn-ghost close-dialog" data-close="dialog-emergency" aria-label="Close emergency steps">Close</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="emergency-steps">
+        <li>
+          <strong>Call 1930 immediately</strong> (National Cyber Crime Helpline) to report financial fraud and request a hold on the transfer:
+          <a href="tel:1930" class="official-link">Call 1930</a>
+        </li>
+        <li>
+          <strong>Call your bank</strong> using the official number printed on the back of your debit/credit card or inside your official banking app, and ask them to block your card, UPI, or account.
+        </li>
+        <li>
+          <strong>File a report online</strong> at the official portal:
+          <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="official-link">cybercrime.gov.in</a>
+        </li>
+        <li>
+          <strong>Report suspicious messages or numbers</strong> on Chakshu:
+          <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener noreferrer" class="official-link">sancharsaathi.gov.in</a>
+        </li>
+        <li>
+          <strong>Keep screenshots and the original message</strong> as evidence, and do not delete the chat or SMS.
+        </li>
+        <li>
+          <strong>Change any shared password or PIN</strong> right away from a trusted device.
+        </li>
+      </ol>
+    </div>
+  </dialog>
+
+  <!-- How It Works & Privacy Dialog -->
+  <dialog id="dialog-privacy" class="modal-dialog" aria-labelledby="privacy-title">
+    <div class="dialog-header">
+      <h2 id="privacy-title" class="panel-title">How it works &amp; privacy</h2>
+      <button type="button" class="btn btn-ghost close-dialog" data-close="dialog-privacy" aria-label="Close privacy information">Close</button>
+    </div>
+    <div class="dialog-body">
+      <h3>What is analysed</h3>
+      <p>When you click Check message, the text you pasted (plus optional channel, sender, and subject) is checked by three independent modules: wording rules, text-only link analysis, and a local statistical classifier.</p>
+      <h3>What is kept</h3>
+      <p>Nothing. Message text is held in memory only for the duration of your request and is not stored or logged by default.</p>
+      <h3>What leaves the server</h3>
+      <p>Links inside messages are never opened, fetched, previewed, or DNS-resolved. No third-party trackers are used. The optional language model layer is off by default.</p>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

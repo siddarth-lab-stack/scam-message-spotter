@@ -1,0 +1,14 @@
+{
+  "model_version": "tfidf-lr-1.0",
+  "trained_at_utc": "2026-12-28T10:16:38.054207+00:00",
+  "data_hash": "127e82de50f61f45716a0dc6c58d92526d778f6cb78604c0a8ed3ef5a6b48200",
+  "model_sha256": "15c329864e7e28adf7fcd424765307c7f50a7d715ebf701fcdfb2d26344cd1ee",
+  "train_counts": {
+    "total": 4163,
+    "uci_real": 4127,
+    "indian_synthetic": 36,
+    "scam": 521,
+    "legitimate": 3642
+  },
+  "heldout_real_test_count": 1032
+}
